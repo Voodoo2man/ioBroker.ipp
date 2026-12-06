@@ -371,19 +371,6 @@ const translations = {
         uk: 'Модель',
         'zh-cn': '型号',
     },
-    unreachable: {
-        en: 'Unreachable',
-        de: 'Nicht erreichbar',
-        ru: 'Недоступен',
-        pt: 'Inacessível',
-        nl: 'Onbereikbaar',
-        fr: 'Injoignable',
-        it: 'Non raggiungibile',
-        es: 'Inaccesible',
-        pl: 'Nieosiągalny',
-        uk: 'Недоступний',
-        'zh-cn': '无法访问',
-    },
     couldNotAdd: {
         en: 'Could not add the printer',
         de: 'Drucker konnte nicht hinzugefügt werden',
@@ -1138,7 +1125,6 @@ class IppDeviceManagement extends DeviceManagement<Ipp, string> {
                 basePath: { type: 'text', label: translations.ippResourcePath, readOnly: true },
                 ssl: { type: 'checkbox', label: translations.useTls, readOnly: true },
                 model: { type: 'state', label: translations.model, oid: `${id}.status.model` },
-                unreachable: { type: 'state', label: translations.unreachable, oid: `${id}.status.unreach` },
             },
         };
         return { id, schema: detailsSchema, data: printer };
