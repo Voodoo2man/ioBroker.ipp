@@ -104,6 +104,12 @@ export async function publishSnapshot(adapter: StateAdapter, printer: PrinterCon
         { name: 'Online', type: 'boolean', role: 'indicator', read: true, write: false },
         true,
     );
+    await writeState(
+        adapter,
+        `${printer.id}.status.unreach`,
+        { name: 'Unreachable', type: 'boolean', role: 'indicator.maintenance.unreach', read: true, write: false },
+        false,
+    );
 
     const statusValues: Array<{
         id: string;
@@ -234,6 +240,12 @@ export async function markOffline(adapter: StateAdapter, printer: PrinterConfig)
         `${printer.id}.status.online`,
         { name: 'Online', type: 'boolean', role: 'indicator', read: true, write: false },
         false,
+    );
+    await writeState(
+        adapter,
+        `${printer.id}.status.unreach`,
+        { name: 'Unreachable', type: 'boolean', role: 'indicator.maintenance.unreach', read: true, write: false },
+        true,
     );
     const stateId = `${printer.id}.status.state`;
     const stateLabels = { 0: 'off', 3: 'idle', 4: 'printing', 5: 'stopped' };

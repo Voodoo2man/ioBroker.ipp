@@ -54,6 +54,18 @@ describe('printerState', () => {
             native: {},
         });
         expect(adapter.states.get('office.status.online')).to.deep.equal({ val: false, ack: true });
+        expect(adapter.objects.get('office.status.unreach')).to.deep.equal({
+            type: 'state',
+            common: {
+                name: 'Unreachable',
+                type: 'boolean',
+                role: 'indicator.maintenance.unreach',
+                read: true,
+                write: false,
+            },
+            native: {},
+        });
+        expect(adapter.states.get('office.status.unreach')).to.deep.equal({ val: true, ack: true });
     });
 
     it('publishes status and supply values as acknowledged states', async () => {
@@ -84,6 +96,7 @@ describe('printerState', () => {
             },
         );
         expect(adapter.states.get('office.status.online')).to.deep.equal({ val: true, ack: true });
+        expect(adapter.states.get('office.status.unreach')).to.deep.equal({ val: false, ack: true });
         expect(adapter.states.get('office.status.message')).to.deep.equal({ val: 'printing', ack: true });
         expect(adapter.states.get('office.status.state')).to.deep.equal({ val: 4, ack: true });
         expect(adapter.states.get('office.status.model')).to.deep.equal({ val: 'HP Printer', ack: true });
@@ -211,6 +224,7 @@ describe('printerState', () => {
         });
         await publishSnapshot(adapter, printer, { online: false });
         expect(adapter.states.get('office.status.online')).to.deep.equal({ val: false, ack: true });
+        expect(adapter.states.get('office.status.unreach')).to.deep.equal({ val: true, ack: true });
         expect(adapter.states.get('office.status.state')).to.deep.equal({ val: 0, ack: true });
         expect(adapter.states.get('office.status.message')).to.deep.equal({ val: 'idle', ack: true });
         expect(adapter.states.get('office.counters.pages_completed')).to.deep.equal({ val: 20, ack: true });
