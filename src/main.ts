@@ -371,19 +371,6 @@ const translations = {
         uk: 'Модель',
         'zh-cn': '型号',
     },
-    online: {
-        en: 'Online',
-        de: 'Online',
-        ru: 'В сети',
-        pt: 'Online',
-        nl: 'Online',
-        fr: 'En ligne',
-        it: 'Online',
-        es: 'En línea',
-        pl: 'Online',
-        uk: 'У мережі',
-        'zh-cn': '在线',
-    },
     couldNotAdd: {
         en: 'Could not add the printer',
         de: 'Drucker konnte nicht hinzugefügt werden',
@@ -1093,8 +1080,8 @@ class IppDeviceManagement extends DeviceManagement<Ipp, string> {
                 connectionType: 'lan',
                 status: {
                     connection: {
-                        stateId: `${this.adapter.namespace}.${printer.id}.status.online`,
-                        mapping: { true: 'connected', false: 'disconnected' },
+                        stateId: `${this.adapter.namespace}.${printer.id}.status.unreach`,
+                        mapping: { true: 'disconnected', false: 'connected' },
                     },
                 },
                 hasDetails: true,
@@ -1138,7 +1125,6 @@ class IppDeviceManagement extends DeviceManagement<Ipp, string> {
                 basePath: { type: 'text', label: translations.ippResourcePath, readOnly: true },
                 ssl: { type: 'checkbox', label: translations.useTls, readOnly: true },
                 model: { type: 'state', label: translations.model, oid: `${id}.status.model` },
-                online: { type: 'state', label: translations.online, oid: `${id}.status.online` },
             },
         };
         return { id, schema: detailsSchema, data: printer };
