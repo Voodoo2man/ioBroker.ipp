@@ -36,7 +36,7 @@ Discovery requires mDNS multicast to reach the printer network; firewalls or iso
 | Port | IPP port; defaults to `631`. |
 | IPP resource path | Absolute resource path without `..`, whitespace, query, or fragment; defaults to `/ipp/print`. |
 | Use TLS | Use IPPS over TLS. |
-| Verify TLS certificate | Validate the printer's TLS certificate; disabled by default for self-signed printer certificates. |
+| Verify TLS certificate | Recommended with IPPS. If unchecked, the connection is encrypted but the printer is not authenticated. Leave unchecked only for a trusted network and a printer whose certificate cannot be validated. The existing unchecked default and saved settings are unchanged. |
 
 The polling interval defaults to 60 seconds and is limited to 10 seconds through 24 hours. The request timeout defaults to 5000 ms and is limited to 500-30000 ms; it is a hard deadline for the complete request and response, including slow or incomplete responses. The adapter only sends the read-only `Get-Printer-Attributes` operation; it does not submit print jobs or change printer settings. Configure only printers that expose an IPP endpoint at the selected host, port, and resource path.
 
@@ -49,7 +49,7 @@ When a printer is switched off or temporarily unreachable, the adapter marks it 
 Each printer has `status`, `supplies`, `counters`, and `details` channels.
 
 - **Status:** `status.unreach` is the connection indicator (`true` when offline, `false` when reachable; role `indicator.maintenance.unreach`). The existing `status.online` state remains alongside it for compatibility and is planned for removal. Model, message, and numeric state are published when supported. An unreachable printer has state `0` (`off`), and its last readings are retained while offline. Model values use the complete `printer-make-and-model`; messages use English IPP reason/state labels.
-- **Supplies:** Toner and ink levels use IPP `marker-levels` directly as percentages. Display names use recognized marker type/color labels or fall back to `Supply N`.
+- **Supplies:** Toner and ink levels use IPP `marker-levels` directly as percentages. Display names use recognized marker type/color labels or fall back to `Supply N`. A confirmed replacement in the same IPP marker slot clears the old numeric reading without deleting its state or history settings. If the printer omits a slot or the data is invalid, the last reading is retained and its timestamp is not refreshed.
 - **Counters:** `pages_completed`, `impressions_completed`, and `media_sheets_completed` are created only when reported. Missing counter and detail values are cleared after a successful poll, including after a restart.
 - **Details:** Returned scalar numeric, boolean, and string attributes not already represented elsewhere are exposed, except attributes the adapter explicitly excludes (such as capability/default fields and raw marker values); arrays and objects are omitted. IDs derive from attribute names and may change for non-canonical names or collisions.
 
@@ -64,6 +64,8 @@ Each printer has `status`, `supplies`, `counters`, and `details` channels.
 -->
 ### **WORK IN PROGRESS**
 
+- (Voodoo2man) Cleared readings for replaced toner and ink markers without deleting state objects, and clarified IPPS certificate verification.
+- (Voodoo2man) Updated dependencies to address npm audit findings and improved CI validation.
 - (Voodoo2man) Added the `unreach` state with the new `indicator.maintenance.unreach` role alongside `online`.
 
 ### 0.4.1 (2026-11-25)
