@@ -21,8 +21,8 @@ type Snapshot = Omit<Partial<PrinterSnapshot>, 'counters'> & {
     details?: PrinterSnapshot['details'];
 };
 
-function stateObject(common: ioBroker.StateCommon): ioBroker.SettableObject {
-    return { type: 'state', common, native: {} };
+function stateObject(common: ioBroker.StateCommon, native: Record<string, unknown> = {}): ioBroker.SettableObject {
+    return { type: 'state', common, native };
 }
 
 const managedCommonKeys = ['name', 'type', 'role', 'read', 'write', 'min', 'max', 'unit', 'states'] as const;
@@ -42,16 +42,20 @@ async function writeState(
     id: string,
     common: ioBroker.StateCommon,
     value: unknown,
+    managedNative?: Record<string, unknown>,
 ): Promise<void> {
     const existing = await adapter.getObjectAsync(id);
     if (!existing) {
-        await adapter.setObjectNotExistsAsync(id, stateObject(common));
+        await adapter.setObjectNotExistsAsync(id, stateObject(common, managedNative));
     } else {
         const existingCommon = existing.common as ioBroker.StateCommon;
         const metadataChanged =
             existing.type !== 'state' ||
             managedCommonKeys.some(key => JSON.stringify(existingCommon[key]) !== JSON.stringify(common[key]));
-        if (metadataChanged) {
+        const nativeChanged = Object.entries(managedNative ?? {}).some(
+            ([key, value]) => existing.native?.[key] !== value,
+        );
+        if (metadataChanged || nativeChanged) {
             const updatedCommon: Record<string, unknown> = { ...existingCommon };
             for (const key of managedCommonKeys) {
                 if (common[key] === undefined) {
@@ -63,7 +67,7 @@ async function writeState(
             await adapter.setObjectAsync(id, {
                 type: 'state',
                 common: updatedCommon as unknown as ioBroker.StateCommon,
-                native: existing.native ?? {},
+                native: { ...existing.native, ...managedNative },
                 acl: existing.type === 'state' ? existing.acl : undefined,
             });
         }
@@ -153,11 +157,29 @@ export async function publishSnapshot(adapter: StateAdapter, printer: PrinterCon
         }
     }
 
+    const suppliesBySlot = new Map<number, Array<{ id: string; supply: PrinterSupply }>>();
     for (const [index, supply] of (result.supplies ?? []).entries()) {
         if (!validSupply(supply)) {
             continue;
         }
-        const id = supplyStateId(printer.id, supply, supply.sourceIndex ?? index);
+        const slot = supply.sourceIndex ?? index;
+        if (!Number.isSafeInteger(slot) || slot < 0) {
+            continue;
+        }
+        const entries = suppliesBySlot.get(slot) ?? [];
+        entries.push({ id: supplyStateId(printer.id, supply, slot), supply });
+        suppliesBySlot.set(slot, entries);
+    }
+
+    const confirmedSlots = new Map<string, string>();
+    for (const [slot, entries] of suppliesBySlot) {
+        // Contradictory samples for one index must neither overwrite history
+        // nor invalidate the prior value.
+        if (entries.length !== 1) {
+            continue;
+        }
+        const [{ id, supply }] = entries;
+        confirmedSlots.set(String(slot), id);
         await writeState(
             adapter,
             id,
@@ -172,7 +194,41 @@ export async function publishSnapshot(adapter: StateAdapter, printer: PrinterCon
                 unit: '%',
             },
             supply.level,
+            { ippSupplySlot: slot },
         );
+    }
+
+    if (confirmedSlots.size > 0) {
+        const prefix = `${printer.id}.supplies.`;
+        for (const state of await adapter.getStatesOfAsync(printer.id, 'supplies')) {
+            const id = localStateId(adapter, state._id);
+            if (!id.startsWith(prefix)) {
+                continue;
+            }
+            const slot = /^(0|[1-9][0-9]*)_[a-z0-9_]+$/.exec(id.slice(prefix.length))?.[1];
+            const currentId = slot === undefined ? undefined : confirmedSlots.get(slot);
+            if (
+                currentId !== undefined &&
+                currentId !== id &&
+                // New states are explicitly tagged; a clearly adapter-authored legacy
+                // state also qualifies, but an unrelated user state does not.
+                (state.native?.ippSupplySlot === Number(slot) ||
+                    state.from === `system.adapter.${adapter.namespace}`) &&
+                state.common.type === 'number' &&
+                state.common.role === 'value' &&
+                state.common.min === 0 &&
+                typeof state.common.max === 'number' &&
+                Number.isFinite(state.common.max) &&
+                state.common.max > 0 &&
+                state.common.read === true &&
+                state.common.write === false &&
+                state.common.unit === '%'
+            ) {
+                // A successfully reported replacement in this exact slot is
+                // positive evidence. An absent/invalid slot is not.
+                await adapter.setStateAsync(id, { val: null, ack: true });
+            }
+        }
     }
 
     const counterDefinitions = [

@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import type { PrinterSupply } from '../../src/lib/printerIpp';
 import { markOffline, publishSnapshot } from '../../src/lib/printerState';
 
 function makeAdapter(storage = { states: new Map<string, unknown>(), objects: new Map<string, unknown>() }): {
@@ -35,9 +36,7 @@ function makeAdapter(storage = { states: new Map<string, unknown>(), objects: ne
             Promise.resolve(
                 [...objects.keys()]
                     .filter(id => id.startsWith(`${parentDevice}.${parentChannel ?? ''}.`))
-                    .map(
-                        _id => ({ _id: `ipp.0.${_id}`, type: 'state', common: {}, native: {} }) as ioBroker.StateObject,
-                    ),
+                    .map(_id => ({ ...(objects.get(_id) as ioBroker.StateObject), _id: `ipp.0.${_id}` })),
             ),
     };
 }
@@ -134,6 +133,63 @@ describe('printerState', () => {
         expect(adapter.states.get('office.counters.pages_completed')).to.deep.equal({ val: null, ack: true });
         expect(adapter.states.get('office.supplies.0_black_toner')).to.deep.equal({ val: 70, ack: true });
         expect(adapter.states.get('office.details.printer_location')).to.deep.equal({ val: null, ack: true });
+    });
+
+    it('clears positively replaced supply readings after a restart without deleting history settings', async () => {
+        const first = makeAdapter();
+        const printer = { id: 'office' };
+        const supply = (description: string, sourceIndex: number, level: number): PrinterSupply => ({
+            description,
+            sourceIndex,
+            level,
+            maxLevel: 100,
+            unit: 14,
+            markerType: 'toner',
+        });
+        await publishSnapshot(first, printer, {
+            online: true,
+            supplies: [supply('Black', 0, 10), supply('Color', 1, 20), supply('Extra', 2, 55)],
+        });
+        const oldBlack = first.objects.get('office.supplies.0_black') as ioBroker.StateObject;
+        oldBlack.common.custom = { history: { enabled: true } };
+        oldBlack.from = 'system.adapter.admin.0';
+        const next = makeAdapter(first);
+        await publishSnapshot(next, printer, {
+            online: true,
+            supplies: [supply('Color', 0, 30), supply('Black', 1, 40)],
+        });
+        expect(next.states.get('office.supplies.0_black')).to.deep.equal({ val: null, ack: true });
+        expect(next.states.get('office.supplies.1_color')).to.deep.equal({ val: null, ack: true });
+        expect(next.states.get('office.supplies.0_color')).to.deep.equal({ val: 30, ack: true });
+        expect(next.states.get('office.supplies.1_black')).to.deep.equal({ val: 40, ack: true });
+        expect(next.states.get('office.supplies.2_extra')).to.deep.equal({ val: 55, ack: true });
+        expect(next.objects.get('office.supplies.0_black')).to.equal(oldBlack);
+        expect(oldBlack.common.custom).to.deep.equal({ history: { enabled: true } });
+    });
+
+    it('does not use ambiguous or invalid markers to invalidate a valid prior reading', async () => {
+        const adapter = makeAdapter();
+        const printer = { id: 'office' };
+        const supply = (description: string, sourceIndex: number, level: number): PrinterSupply => ({
+            description,
+            sourceIndex,
+            level,
+            maxLevel: 100,
+            unit: 14,
+            markerType: 'toner',
+        });
+        await publishSnapshot(adapter, printer, {
+            online: true,
+            supplies: [supply('Black', 0, 10), supply('Color', 1, 20)],
+        });
+        await publishSnapshot(adapter, printer, {
+            online: true,
+            supplies: [supply('Red', 0, 30), supply('Blue', 0, 40), supply('Green', 1, -1)],
+        });
+        expect(adapter.states.get('office.supplies.0_black')).to.deep.equal({ val: 10, ack: true });
+        expect(adapter.states.get('office.supplies.1_color')).to.deep.equal({ val: 20, ack: true });
+        expect(adapter.states.has('office.supplies.0_red')).to.equal(false);
+        expect(adapter.states.has('office.supplies.0_blue')).to.equal(false);
     });
 
     it('clears missing counters and details after a restart using stored state objects', async () => {

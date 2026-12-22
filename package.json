@@ -36,9 +36,9 @@
     "@alcalzone/release-script-plugin-iobroker": "^5.2.0",
     "@alcalzone/release-script-plugin-license": "^5.2.2",
     "@alcalzone/release-script-plugin-manual-review": "^5.2.0",
-    "@iobroker/adapter-dev": "^1.5.0",
+    "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/testing": "^6.3.4",
+    "@iobroker/testing": "^6.3.6",
     "@tsconfig/node22": "^22.0.7",
     "@types/iobroker": "npm:@iobroker/types@^7.2.5",
     "@types/multicast-dns": "^7.2.4",
@@ -61,7 +61,8 @@
     "www/",
     "io-package.json",
     "LICENSE",
-    "!build/io-package.json"
+    "!build/io-package.json",
+    "CHANGELOG_OLD.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -74,10 +75,26 @@
     "check": "tsc --noEmit -p tsconfig.check.json",
     "lint": "eslint -c eslint.config.mjs .",
     "translate": "translate-adapter",
-    "release": "release-script"
+    "release": "release-script",
+    "test:unit": "npm run test:js"
   },
   "bugs": {
     "url": "https://github.com/Voodoo2man/ioBroker.ipp/issues"
   },
-  "readmeFilename": "README.md"
+  "readmeFilename": "README.md",
+  "overrides": {
+    "@sealsystems/ipp": {
+      "moment": "2.31.0"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.22"
+    },
+    "mocha@12.0.3": {
+      "glob": "14.0.7",
+      "minimatch": "11.0.22"
+    },
+    "glob@14.0.7": {
+      "minimatch": "11.0.22"
+    }
+  }
 }
