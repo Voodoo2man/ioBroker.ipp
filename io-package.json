@@ -2,8 +2,21 @@
   "common": {
     "name": "ipp",
     "nogit": true,
-    "version": "0.4.1",
+    "version": "0.5.0",
     "news": {
+      "0.5.0": {
+        "en": "Cleared readings for replaced toner and ink markers without deleting state objects, and clarified IPPS certificate verification.\nUpdated dependencies to address npm audit findings and improved CI validation.\nAdded the `unreach` state with the new `indicator.maintenance.unreach` role alongside `online`.",
+        "de": "Messwerte ausgetauschter Toner- und Tintenmarker wurden zurückgesetzt, ohne Datenpunktobjekte zu löschen; die IPPS-Zertifikatsprüfung wurde erläutert.\nAbhängigkeiten wurden zur Behebung von npm-Audit-Befunden aktualisiert und CI-Prüfungen verbessert.\nDer Datenpunkt `unreach` mit der Rolle `indicator.maintenance.unreach` wurde neben `online` hinzugefügt.",
+        "ru": "Сброшены показания заменённых маркеров тонера и чернил без удаления объектов состояний; уточнена проверка сертификатов IPPS.\nОбновлены зависимости для устранения проблем аудита npm и улучшены проверки CI.\nДобавлено состояние `unreach` с ролью `indicator.maintenance.unreach` наряду с `online`.",
+        "pt": "Limpou as leituras dos marcadores de tinta e toner trocados sem excluir objetos de estado e esclareceu a verificação do certificado IPPS.\nDependências atualizadas para lidar com a auditoria npm e melhorar a validação de CI.\nAdicionado o estado `unreach` com a nova função `indicator.maintenance.unreach` ao lado de `online`.",
+        "nl": "De meetwaarden voor vervangen toner- en inktmarkers zijn gewist zonder statusobjecten te verwijderen, en de controle van het IPPS-certificaat is verduidelijkt.\nBijgewerkte afhankelijkheden om tegemoet te komen aan de resultaten van de NPM-audit en verbeterde CI-validatie.\nDe status `unreach` toegevoegd met de nieuwe rol `indicator.maintenance.unreach` naast `online`.",
+        "fr": "Les valeurs des marqueurs de toner et d’encre remplacés ont été effacées sans supprimer les objets d’état, et la vérification des certificats IPPS a été clarifiée.\nLes dépendances ont été mises à jour pour corriger les problèmes relevés par npm audit et les vérifications CI ont été améliorées.\nL’état `unreach` avec le rôle `indicator.maintenance.unreach` a été ajouté à côté de `online`.",
+        "it": "Azzera le letture dei marcatori di toner e inchiostro sostituiti senza eliminare gli oggetti di stato e chiarisce la verifica dei certificati IPPS.\nAggiornate le dipendenze per risolvere i problemi rilevati da npm audit e migliorate le verifiche CI.\nAggiunto lo stato `unreach` con il ruolo `indicator.maintenance.unreach` accanto a `online`.",
+        "es": "Borró las lecturas de los marcadores de tóner y tinta sin borrar los objetos de estado y aclaró la verificación del certificado IPPS.\nSe actualizaron las dependencias para abordar las auditorías de npm y se mejoró la validación de CI.\nAñadió el estado «unreach» con el nuevo rol «indicator.maintenance.unreach» junto con «en línea».",
+        "pl": "Czyszczone odczyty wymienionych znaczników tonera i atramentu bez usuwania obiektów stanu oraz wyjaśniona weryfikacja certyfikatu IPPS.\nZaktualizowane zależności w celu uwzględnienia wyników audytu npm i ulepszonej walidacji CI.\nDodano stan `unreach` z nową rolą `indicator.maintenance.unreach` obok `online`.",
+        "uk": "Очищені показання для замінених тонерів та маркерів чорнила без видалення об'єктів стану та уточнена перевірка сертифіката IPPS.\nОновлені залежності для вирішення результатів аудиту npm та покращена перевірка CI.\nДодано стан `unreach` з новою роллю `indicator.maintenance.unreach` поряд з `online`.",
+        "zh-cn": "在不删除状态对象的情况下清除了已更换碳粉和墨水标记的读数，并澄清了 IPPS 证书验证。\n更新了依赖项以解决 npm 审计结果并改进了 CI 验证。\n在 “在线” 旁边添加了新的 `indicator.maintenance.unreach` 角色的 “unreach” 状态。"
+      },
       "0.4.1": {
         "en": "Improved discovery across IPv4 addresses and scoped IPv6 interfaces, matched DNS-SD names case-insensitively, and combined split mDNS service records with diagnostics.",
         "de": "Verbesserte automatische Druckersuche über mehrere IPv4-Adressen und IPv6-Interfaces, Erkennung von DNS-SD-Namen ohne Beachtung der Groß-/Kleinschreibung sowie Zusammenführung verteilter mDNS-Diensteinträge mit Diagnoseausgaben.",
@@ -81,19 +94,6 @@
         "pl": "Zachowano ostatnie odczyty tonera, gdy drukarki tymczasowo nie przekazują danych o materiałach eksploatacyjnych.",
         "uk": "Збережено останні показники тонера, коли принтери тимчасово не передають дані про витратні матеріали.",
         "zh-cn": "当打印机暂时未提供耗材数据时，保留了最新的碳粉读数。"
-      },
-      "0.1.0": {
-        "en": "Replaced the printer list with Device Manager configuration and split basic settings into a separate tab.",
-        "de": "Ersetzte die Druckerliste durch den Gerätemanager und teilte die Grundeinstellungen auf.",
-        "ru": "Список принтеров заменен конфигурацией диспетчера устройств и разделил основные настройки на отдельной вкладке.",
-        "pt": "Substituiu a lista de impressoras pelo Device Manager e dividiu as configurações básicas em uma aba.",
-        "nl": "De printerlijst is vervangen door de configuratie van Apparaatbeheer en de basisinstellingen zijn opgedeeld in een apart tabblad.",
-        "fr": "La liste des imprimantes a été remplacée par Device Manager et les paramètres de base ont été regroupés.",
-        "it": "Ha sostituito l'elenco delle stampanti con Device Manager e ha diviso le impostazioni di base.",
-        "es": "Sustituyó la lista de impresoras por la configuración de Device Manager y dividió los ajustes básicos en otra pestaña.",
-        "pl": "Wymieniono listę drukarek konfiguracją Menedżera urządzeń i podzieliłem podstawowe ustawienia na osobną kartę.",
-        "uk": "Замінив список принтерів конфігурацією Диспетчера пристроїв і розділив основні налаштування на окрему вкладку.",
-        "zh-cn": "将打印机列表替换为设备管理器配置，并将基本设置拆分为一个单独的选项卡。"
       }
     },
     "titleLang": {

@@ -62,7 +62,7 @@ Each printer has `status`, `supplies`, `counters`, and `details` channels.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.5.0 (2026-12-22)
 
 - (Voodoo2man) Cleared readings for replaced toner and ink markers without deleting state objects, and clarified IPPS certificate verification.
 - (Voodoo2man) Updated dependencies to address npm audit findings and improved CI validation.
@@ -88,11 +88,6 @@ Each printer has `status`, `supplies`, `counters`, and `details` channels.
 - (Voodoo2man) Treated temporary printer gateway errors as offline states without warning-level logs.
 - (Voodoo2man) Improved published printer data with stable detail IDs, English IPP reason labels, complete model names, and scalar text details that may retain printer-localized wording.
 - (Voodoo2man) Combined basic settings and printer management on one configuration page.
-
-### 0.2.0 (2026-11-08)
-
-- (Voodoo2man) Hardened IPP response handling, corrected supply percentages and state clearing, preserved legacy printer configurations, normalized printer IDs, refreshed state metadata, localized Device Manager actions, scheduled polls after each completed cycle, and isolated Device Manager storage from Admin saves.
-- (Voodoo2man) Aligned saved endpoint validation with polling, made colliding dynamic detail IDs unique, and removed unused UI translation entries.
 
 Older release notes are available in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
 

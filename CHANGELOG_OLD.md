@@ -1,4 +1,8 @@
 # Changelog Archive
+## 0.2.0 (2026-11-08)
+
+- (Voodoo2man) Hardened IPP response handling, corrected supply percentages and state clearing, preserved legacy printer configurations, normalized printer IDs, refreshed state metadata, localized Device Manager actions, scheduled polls after each completed cycle, and isolated Device Manager storage from Admin saves.
+- (Voodoo2man) Aligned saved endpoint validation with polling, made colliding dynamic detail IDs unique, and removed unused UI translation entries.
 
 ## 0.1.1 (2026-11-07)
 
