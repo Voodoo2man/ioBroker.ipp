@@ -14,7 +14,5 @@ export default {
         '**/adapter-config.d.ts',
         'widgets/**/*.js',
     ],
-    overrides: [
-        { files: ['**/*.ts'], rules: { 'jsdoc/require-param': 'off' } },
-    ],
+    overrides: [{ files: ['**/*.ts'], rules: { 'jsdoc/require-param': 'off' } }],
 };
