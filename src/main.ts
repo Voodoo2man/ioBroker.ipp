@@ -485,6 +485,8 @@ function boundedNumber(value: unknown, fallback: number, min: number, max: numbe
 }
 
 class Ipp extends Adapter {
+    // Retain the device-management instance for the adapter lifetime.
+    // oxlint-disable-next-line no-unused-private-class-members
     private readonly deviceManagement: IppDeviceManagement;
     private pollTimer: ioBroker.Timeout | null = null;
     private pollIntervalMs = DEFAULT_INTERVAL_SECONDS * 1000;
